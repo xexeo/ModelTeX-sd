@@ -1,14 +1,144 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ModelTeX-sd — System Dynamics</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<style>body{margin:3rem auto;padding:0 1.25rem;max-width:56rem;font:1.05rem/1.6 system-ui;color:#1b2540;background:white}a{color:#17605a}img{max-width:100%;height:auto}pre{overflow:auto;background:#f4f6f6;padding:1rem}</style>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ModelTeX-sd — System Dynamics in LaTeX and TikZ</title>
+  <meta name="description" content="Causal loop diagrams and stock and flow diagrams on the ModelTeX OMG DD 1.1 core. Use one set of declarations to draw Vensim and Stella/iThink views.">
+  <meta name="author" content="Geraldo Xexéo">
+  <link rel="alternate" hreflang="en" href="https://xexeo.github.io/ModelTeX-sd/">
+  <link rel="alternate" hreflang="pt-BR" href="https://xexeo.github.io/ModelTeX-sd/pt/">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
 <main>
-<nav><a href="https://xexeo.github.io/ModelTeX/">ModelTeX</a> · <a href="pt/">Português</a></nav>
-<h1><img width="530" src="logo.svg" alt="ModelTeX-sd"></h1>
-<p><strong>In development.</strong> LaTeX/TikZ diagrams for System Dynamics, including causal loops and stock and flow diagrams.</p>
-<p><a href="https://docs.oasis-open.org/xmile/xmile/v1.0/xmile-v1.0.html">OASIS XMILE 1.0</a> · <a href="https://github.com/xexeo/ModelTeX-sd">GitHub repository</a></p>
-</main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-languages">
+        <span class="lang-switch" aria-label="Language">
+          <a href="./" aria-current="page"><span class="flag flag-us" aria-hidden="true"></span>EN</a>
+          <a href="pt/"><span class="flag flag-br" aria-hidden="true"></span>PT-BR</a>
+        </span>
+        </div>
+        <div class="hero-logo-wrap"><img class="hero-logo" src="logo.svg" alt="ModelTeX-sd"></div>
+        <h1>System Dynamics in LaTeX and TikZ</h1>
+        <p class="lead">Causal loop diagrams and stock and flow diagrams on the ModelTeX OMG DD 1.1 core. Use one set of declarations to draw Vensim and Stella/iThink views.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/xexeo/ModelTeX-sd">GitHub</a>
+          <a class="btn btn-secondary" href="manual.pdf">Manual</a>
+          <a class="btn btn-secondary" href="#quick-reference">Quick Reference</a>
+          <a class="btn btn-secondary" href="https://xexeo.github.io/ModelTeX/">ModelTeX</a>
+        </div>
+        <div class="badges"><span class="badge stable">In development</span><span class="badge">pdfLaTeX &amp; LuaLaTeX</span></div>
+      </div>
+    </section>
+    <section class="alt" id="overview">
+      <div class="wrap">
+        <h2 class="sec-title">Descriptions and views</h2>
+        <div class="cards-3">
+          <article class="card"><h3>Causal loops</h3><p>Show polarity, delay, and reinforcing or balancing feedback.</p></article>
+          <article class="card"><h3>Stocks and flows</h3><p>Declare stocks, valves, auxiliaries and information links with reference to OASIS XMILE 1.0.</p></article>
+          <article class="card"><h3>Vensim and Stella/iThink</h3><p>Select the view without duplicating the model description.</p></article>
+        </div>
+      </div>
+    </section>
+    <section id="examples">
+      <div class="wrap">
+        <h2 class="sec-title">Causal loop diagrams</h2>
+        <div class="cards-2">
+          <article class="card">
+            <h3>Monochrome causal link</h3>
+            <div class="fig"><img src="ex-cld-min.png" alt="Monochrome causal link" loading="lazy"></div>
+            <pre><code>\begin{sdcld}[monochrome]
+  \SDVariable[at={(0,0)}]{demand}{Demand}
+  \SDVariable[at={(4,0)}]{orders}{Orders}
+  \SDCausal[polarity=+]{demand}{orders}
+\end{sdcld}</code></pre>
+          </article>
+          <article class="card">
+            <h3>Balancing loop with delay</h3>
+            <div class="fig"><img src="ex-cld-loop.png" alt="Balancing loop with delay" loading="lazy"></div>
+            <pre><code>\begin{sdcld}[notation=vensim]
+  \SDCausal[polarity=+,bend=18]{demand}{orders}
+  \SDCausal[polarity=+,delay,bend=14]{orders}{backlog}
+  \SDCausal[polarity=-,bend=14]{backlog}{demand}
+  \SDVariable[at={(0,0)}]{demand}{Demand}
+  \SDVariable[at={(5,0)}]{orders}{Orders}
+  \SDVariable[at={(2.5,-2.5)}]{backlog}{Backlog}
+  \SDLoop[at={(2.5,-1)}]{balance}{B}
+\end{sdcld}</code></pre>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section class="alt">
+      <div class="wrap">
+        <h2 class="sec-title">Stock and flow diagrams</h2>
+        <div class="cards-2">
+          <article class="card wide">
+            <h3>Monochrome inflow</h3>
+            <div class="fig"><img src="ex-sfd-min.png" alt="Monochrome inflow" loading="lazy"></div>
+            <pre><code>\begin{sdsfd}[monochrome]
+  \SDSource[at={(0,0)}]{outside}
+  \SDStock[at={(5,0)}]{tank}{Water}
+  \SDFlow[at={(2.5,0)}]{inflow}{outside}{tank}{Inflow}
+\end{sdsfd}</code></pre>
+          </article>
+          <article class="card">
+            <h3>Inventory in Vensim notation</h3>
+            <div class="fig"><img src="ex-sfd-vensim.png" alt="Inventory in Vensim notation" loading="lazy"></div>
+          </article>
+          <article class="card">
+            <h3>The same inventory in Stella/iThink notation</h3>
+            <div class="fig"><img src="ex-sfd-stella.png" alt="The same inventory in Stella/iThink notation" loading="lazy"></div>
+          </article>
+        </div>
+        <pre><code>\begin{sdsfd}[notation=stella]
+  \SDFlow[at={(2.25,0)}]{arrival}{outside}{stock}{Arrival}
+  \SDFlow[at={(7.35,0)}]{shipment}{stock}{market}{Shipment}
+  \SDSource[at={(0,0)}]{outside}
+  \SDStock[at={(4.8,0)}]{stock}{Inventory}
+  \SDSink[at={(9.6,0)}]{market}
+  \SDAux[at={(4.8,2)}]{target}{Target}
+  \SDInfluence[bend=-15]{target}{arrival}
+  \SDInfluence[bend=14]{stock.n}{shipment}
+  \SDInfluence[bend=-15]{target}{shipment}
+\end{sdsfd}</code></pre>
+      </div>
+    </section>
+    <section id="quick-reference">
+      <div class="wrap">
+        <h2 class="sec-title">Quick Reference</h2>
+        <p><strong>Diagram options</strong> Choose notation=vensim or notation=stella. Add monochrome for academic printing.</p>
+        <div class="cards-2">
+          <article class="card"><h3>Causal loop diagram</h3><pre><code>\begin{sdcld}[notation=vensim,monochrome]
+  \SDVariable[at={(0,0)}]{a}{Demand}
+  \SDVariable[at={(4,0)}]{b}{Orders}
+  \SDCausal[polarity=+]{a}{b}
+\end{sdcld}</code></pre></article>
+          <article class="card"><h3>Stock and flow diagram</h3><pre><code>\begin{sdsfd}[monochrome]
+  \SDSource[at={(0,0)}]{outside}
+  \SDStock[at={(5,0)}]{tank}{Water}
+  \SDFlow[at={(2.5,0)}]{inflow}{outside}{tank}{Inflow}
+\end{sdsfd}</code></pre></article>
+        </div>
+        <p><strong>Optional keys</strong> Use at={(x,y)} for positions, polarity=+ or polarity=- and delay for causal labels, and bend or waypoints for routing.</p>
+      </div>
+    </section>
+    <section class="alt" id="install">
+      <div class="wrap">
+        <h2 class="sec-title">Install</h2>
+        <p>Requires ModelTeX-base 0.6.5 or later. Place modeltex-sd.sty and the ModelTeX-base distribution on the TeX search path.</p>
+        <pre><code>latex modeltex-sd.ins
+pdflatex -halt-on-error modeltex-sd-tests.tex
+lualatex -halt-on-error modeltex-sd-tests.tex</code></pre>
+        <p>OASIS XMILE 1.0 guides the model vocabulary and stock and flow view mapping. The package produces figures from LaTeX declarations. <a href="https://docs.oasis-open.org/xmile/xmile/v1.0/xmile-v1.0.html">OASIS XMILE 1.0</a></p>
+      </div>
+    </section>
+  </main>
+  <script src="https://xexeo.github.io/assets/header.js" defer></script>
+  <script src="https://xexeo.github.io/ModelTeX/assets/modeltex-chrome.js" defer></script>
+  <script src="https://xexeo.github.io/assets/footer.js" defer></script>
+</body>
 </html>

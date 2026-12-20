@@ -1,0 +1,44 @@
+\documentclass{article}
+\usepackage{modeltex-sd}
+\makeatletter
+\newcommand\SDTestAssertNode[1]{%
+  \ifcsname pgf@sh@ns@#1\endcsname\else
+    \PackageError{sd-test}{Missing rendered node #1}{}\fi}
+\newdimen\SDTestVensim
+\newdimen\SDTestStella
+\newcount\SDTestPaint
+\tikzset{sd test paint/.code={\global\advance\SDTestPaint by 1}}
+\newcommand\SDTestRender[2]{%
+  \begin{sdsfd}[#1]
+    \input{sd-sfd-body.tex}
+    \SDAnnotation{%
+      \SDTestAssertNode{arrival}\SDTestAssertNode{shipment}%
+      \pgfextracty{\dimen@}{\pgfpointdiff
+        {\pgfpointanchor{target}{center}}{\pgfpointanchor{target}{north}}}%
+      \global#2=\dimen@}
+  \end{sdsfd}}
+\makeatother
+\begin{document}
+\input{sd-cld-min.tex}\par
+\input{sd-cld-loop.tex}\par
+\input{sd-sfd-min.tex}\par
+\SDTestRender{notation=vensim,monochrome}{\SDTestVensim}\par
+\SDTestRender{notation=stella}{\SDTestStella}\par
+\ifdim\SDTestStella>\SDTestVensim\else
+  \PackageError{sd-test}{Stella auxiliary must have a larger north radius}{}\fi
+\ExplSyntaxOn
+\msg_redirect_name:nnn {modeltex-sd} {bad-flow} {warning}
+\ExplSyntaxOff
+\begin{sdsfd}
+  \SDSource[sd test paint,at={(0,0)}]{invalid-source}
+  \SDSink[at={(4,0)}]{invalid-sink}
+  \SDFlow[at={(2,0)}]{bad}{invalid-source}{invalid-sink}{Invalid}
+\end{sdsfd}
+\ifnum\SDTestPaint=0\else
+  \PackageError{sd-test}{An invalid diagram was drawn}{}\fi
+\begin{tikzpicture}
+  \node[rectangle,draw=red,fill=yellow] (target) {Plain TikZ};
+  \SDTestAssertNode{target}
+\end{tikzpicture}
+\typeout{MODELTeX-SD TESTS PASSED}
+\end{document}

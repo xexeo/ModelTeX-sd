@@ -1,0 +1,1 @@
+# Project site\n\nEnglish project page, shared stylesheet, logo, generated example previews, and the PDF manual. The Portuguese page lives in [pt/](pt/).
