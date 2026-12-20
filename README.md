@@ -1,3 +1,5 @@
+![ModelTeX-sd](logo.svg)
+
 # ModelTeX-sd
 
 **In development.** System Dynamics diagrams in LaTeX/TikZ on [ModelTeX-base](https://github.com/xexeo/ModelTeX-base).
