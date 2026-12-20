@@ -8,6 +8,10 @@
 - [Manual and examples](docs/manual.pdf)
 - [OASIS XMILE 1.0](https://docs.oasis-open.org/xmile/xmile/v1.0/xmile-v1.0.html), sections 4–6 for the variables and views that inform the SFD vocabulary. The package is a diagram authoring tool.
 
+## Specialized stock diagrams
+
+Use `stock type=queue`, `stock type=oven` or `stock type=conveyor` on `\SDStock`. The same declarations produce separate symbols in the Stella/iThink profile or labelled levels in the Vensim profile. See the [shared example](sd-sfd-specialized.tex).
+
 ## Build and verify
 
 Keep the generated `modeltex-sd.sty` and the ModelTeX-base distribution on your TeX search path. The `.dtx` is the source of the implementation, manual, tests and examples.

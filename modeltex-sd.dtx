@@ -61,6 +61,22 @@
 % \par\smallskip Stella/iThink
 % \end{center}
 %
+% \subsection{Specialized stocks in two notations}
+% A queue holds arrivals in FIFO order, an oven processes batches, and a
+% conveyor represents transit. The same authored declarations produce
+% two views. Stella uses separate symbols. Vensim uses labelled levels
+% with the documented function names as explanatory captions. An oven
+% uses a \texttt{DELAY BATCH} analogy. Its behaviour is tool-specific.
+% See the \href{https://www.iseesystems.com/resources/help/v4/Content/08-Reference/01-ObjectsAndProperties/01-BuildingBlocks/Stocks.htm}{Stella stock types}
+% and the \href{https://vensim.com/documentation/22300.html}{Vensim function reference}.
+% \VerbatimInput[fontsize=\scriptsize]{sd-sfd-specialized.tex}
+% \begin{center}
+% \diagramfit{\begin{sdsfd}[notation=stella,monochrome]\input{sd-sfd-specialized.tex}\end{sdsfd}}
+% \par\smallskip Stella/iThink \par\medskip
+% \diagramfit{\begin{sdsfd}[notation=vensim]\input{sd-sfd-specialized.tex}\end{sdsfd}}
+% \par\smallskip Vensim
+% \end{center}
+%
 % \section{Reference}
 % \texttt{sdcld} and \texttt{sdsfd} take optional diagram keys.
 % \texttt{notation=vensim} is the default. \texttt{notation=stella} draws
@@ -96,6 +112,13 @@
 % aliases and valves. Both link commands accept core keys such as
 % \texttt{route}, \texttt{bend}, \texttt{waypoints} and \texttt{label at}.
 %
+% \texttt{stock type=reservoir} is the default. The additional values
+% \texttt{queue}, \texttt{oven} and \texttt{conveyor} preserve the stock
+% endpoint role. Every stock has its own type. Specialized symbols are
+% graphical only. Flow limits, transit, queuing, and scheduling still
+% belong to a simulator.
+%
+
 % \paragraph{Extensions.}
 % Register the domain element and draw an alias with the commands below.
 % \begin{Verbatim}[fontsize=\small]
@@ -104,9 +127,7 @@
 % \end{Verbatim}
 % The parenthesized display represents a Vensim shadow variable or an XMILE
 % view alias. The ID binds through the core and can be used in influence links.
-% XMILE queues and conveyors and Stella ovens can be represented as stocks
-% with explicit labels or locally declared shared styles. Their computational
-% behavior and proprietary extensions are outside this diagram API.
+% See the specialized-stock example for the portable declaration.
 %
 % \paragraph{Geometry and errors.}
 % Shape keys accept \texttt{at}, \texttt{bounds}, \texttt{shared style}, and
@@ -117,6 +138,9 @@
 % Core ID, duplicate and domain-binding checks also precede rendering.
 %
 % \subsection{Verification}
+% The specialized-stock test checks all three Stella glyph styles and the
+% same endpoints in a second view. The baseline failed on the unknown
+% stock-type key before the new renderer was added.
 % The extracted tests exercise forward references, profile change with reused
 % identifiers, a rejected flow with no partial rendering, and subsequent
 % plain TikZ. They assert rendered anchors in both diagrams and a difference
@@ -168,6 +192,21 @@
   \node[rectangle,draw=red,fill=yellow] (target) {Plain TikZ};
   \SDTestAssertNode{target}
 \end{tikzpicture}
+\newcount\SDTestSpecialized
+\tikzset{sd test specialized/.code={\global\advance\SDTestSpecialized by 1}}
+\begin{sdsfd}[notation=stella,monochrome]
+  \tikzset{sd stella queue/.append style={sd test specialized},
+    sd stella oven/.append style={sd test specialized},
+    sd stella conveyor/.append style={sd test specialized}}
+  \input{sd-sfd-specialized.tex}
+  \SDAnnotation{\SDTestAssertNode{waiting}\SDTestAssertNode{batch}\SDTestAssertNode{belt}}
+\end{sdsfd}\par
+\begin{sdsfd}[notation=vensim]
+  \input{sd-sfd-specialized.tex}
+  \SDAnnotation{\SDTestAssertNode{waiting}\SDTestAssertNode{batch}\SDTestAssertNode{belt}}
+\end{sdsfd}\par
+\ifnum\SDTestSpecialized=3\else
+  \PackageError{sd-test}{Wrong specialized stock profile or leaked style}{}\fi
 \typeout{MODELTeX-SD TESTS PASSED}
 \end{document}
 %</test>
@@ -216,13 +255,26 @@
   \SDInfluence[bend=-15]{target}{shipment}
 %</sfd-body>
 % \fi
+% \iffalse
+%<*sfd-specialized>
+  \SDFlow[at={(1,0)}]{arrival}{outside}{waiting}{Arrive}
+  \SDFlow[at={(4,0)}]{load}{waiting}{batch}{Load}
+  \SDFlow[at={(7,0)}]{dispatch}{batch}{belt}{Ship}
+  \SDFlow[at={(10,0)}]{delivery}{belt}{market}{Send}
+  \SDSource[at={(-.4,0)}]{outside}
+  \SDStock[stock type=queue,at={(2.5,0)}]{waiting}{Queue}
+  \SDStock[stock type=oven,at={(5.5,0)}]{batch}{Batch}
+  \SDStock[stock type=conveyor,at={(8.5,0)}]{belt}{Conveyor}
+  \SDSink[at={(11.4,0)}]{market}
+%</sfd-specialized>
+% \fi
 % \section{Annotated implementation}
 % \iffalse
 %<*package>
 % \fi
 %    \begin{SDManualCode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-sd}[2026/12/20 v0.1.0-dev System Dynamics diagrams]
+\ProvidesPackage{modeltex-sd}[2026/12/20 v0.1.1-dev System Dynamics diagrams]
 \RequirePackage{modeltex-basic}[2026/12/20]
 %    \end{SDManualCode}
 % \iffalse
@@ -240,6 +292,22 @@
 \tikzset{
   sd variable/.style={modeltex node,draw opacity=0,fill opacity=0,text opacity=1,text=black},
   sd stock/.style={modeltex node,rectangle,draw=sd ink,fill=sd ink!9},
+  sd specialized stock/.style={inner xsep=14pt},
+  sd stella queue/.style={sd specialized stock,path picture={
+    \draw[draw=black,line width=.5pt]
+      ([xshift=5pt,yshift=-2pt]path picture bounding box.west) rectangle ++(7pt,4pt)
+      ([xshift=7.4pt,yshift=-2pt]path picture bounding box.west) -- ++(0,4pt)
+      ([xshift=9.6pt,yshift=-2pt]path picture bounding box.west) -- ++(0,4pt);}},
+  sd stella oven/.style={sd specialized stock,path picture={
+    \draw[draw=black,line width=.5pt]
+      ([xshift=5pt,yshift=-2.5pt]path picture bounding box.west) rectangle ++(7pt,5pt)
+      ([xshift=7pt,yshift=.8pt]path picture bounding box.west) -- ++(1pt,-1.6pt)
+      -- ++(1pt,1.6pt) -- ++(1pt,-1.6pt);}},
+  sd stella conveyor/.style={sd specialized stock,path picture={
+    \draw[draw=black,line width=.5pt]
+      ([xshift=5pt,yshift=-1pt]path picture bounding box.west) -- ++(7pt,0)
+      ([xshift=6pt,yshift=-2.6pt]path picture bounding box.west) circle[radius=1pt]
+      ([xshift=11pt,yshift=-2.6pt]path picture bounding box.west) circle[radius=1pt];}},
   sd cloud/.style={modeltex node,cloud,cloud puffs=9,minimum width=12mm,
     minimum height=8mm,draw=sd ink,fill=white},
   sd alias/.style={sd variable,font=\small\itshape},
@@ -294,6 +362,14 @@
 \keys_define:nn {modeltex-sd/diagram}
   {notation .choices:nn = {vensim,stella}
     {\tl_set_eq:NN \l__sd_notation_tl \l_keys_choice_tl}}
+\tl_new:N \l__sd_stock_type_tl
+\tl_new:N \l__sd_stock_style_tl
+\tl_new:N \l__sd_stock_label_tl
+\keys_define:nn {modeltex-sd/stock}
+  {
+    stock~type .choices:nn = {reservoir,queue,oven,conveyor}
+      {\tl_set_eq:NN \l__sd_stock_type_tl \l_keys_choice_tl}
+  }
 \keys_define:nn {modeltex-sd/link}
   {
     polarity .choices:nn = {+,-}
@@ -362,6 +438,8 @@
 %
 % Named shapes declare semantic roles before putting view calls in the queue.
 % A source and sink share a graphic, but the flow checker sees distinct roles.
+% The stock command builds profile-specific style and label tokens before
+% queuing the original stock role, so later options cannot change its view.
 % Alias declarations reuse the core model binding. The core treats the label
 % as TeX tokens, including commands or grouped punctuation.
 % \iffalse
@@ -381,7 +459,42 @@
 \NewDocumentCommand \SDLoop {O{} m +m}
   {\__sd_shape:nnnnnn{cld}{loop}\sdInternalLoop{#1}{#2}{#3}}
 \NewDocumentCommand \SDStock {O{} m +m}
-  {\__sd_shape:nnnnnn{sfd}{stock}\sdInternalStock{#1}{#2}{#3}}
+  {
+    \__sd_in_context:nnn {stock}{sfd}
+      {
+        \tl_set:Nn \l__sd_stock_type_tl {reservoir}
+        \keys_set_known:nnN {modeltex-sd/stock}{#1}\l__sd_options_tl
+        \tl_clear:N \l__sd_stock_style_tl
+        \tl_set:Nn \l__sd_stock_label_tl {#3}
+        \str_if_eq:VnF \l__sd_stock_type_tl {reservoir}
+          {
+            \str_if_eq:VnTF \l__sd_notation_tl {stella}
+              {
+                \tl_set:Nx \l__sd_stock_style_tl
+                  {sd~stella~\exp_not:V \l__sd_stock_type_tl,}
+              }
+              {
+                \tl_put_right:Nx \l__sd_stock_label_tl
+                  {
+                    \exp_not:n {\\\scriptsize\ttfamily}
+                    \str_case:Vn \l__sd_stock_type_tl
+                      {
+                        {queue}{QUEUE~FIFO}
+                        {oven}{DELAY~BATCH}
+                        {conveyor}{DELAY~CONVEYOR}
+                      }
+                  }
+              }
+          }
+        \use:e
+          {
+            \exp_not:N \__sd_shape:nnnnnn {sfd}{stock}
+              \exp_not:N \sdInternalStock
+              {\exp_not:V \l__sd_stock_style_tl \exp_not:V \l__sd_options_tl}
+              {\exp_not:n {#2}}{\exp_not:V \l__sd_stock_label_tl}
+          }
+      }
+  }
 \NewDocumentCommand \SDAux {O{} m +m}
   {\__sd_shape:nnnnnn{sfd}{aux}\sdInternalAux{#1}{#2}{#3}}
 \NewDocumentCommand \SDSource {O{} m}

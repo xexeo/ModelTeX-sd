@@ -1,3 +1,4 @@
+
 \documentclass{article}
 \usepackage{modeltex-sd}
 \makeatletter
@@ -40,5 +41,20 @@
   \node[rectangle,draw=red,fill=yellow] (target) {Plain TikZ};
   \SDTestAssertNode{target}
 \end{tikzpicture}
+\newcount\SDTestSpecialized
+\tikzset{sd test specialized/.code={\global\advance\SDTestSpecialized by 1}}
+\begin{sdsfd}[notation=stella,monochrome]
+  \tikzset{sd stella queue/.append style={sd test specialized},
+    sd stella oven/.append style={sd test specialized},
+    sd stella conveyor/.append style={sd test specialized}}
+  \input{sd-sfd-specialized.tex}
+  \SDAnnotation{\SDTestAssertNode{waiting}\SDTestAssertNode{batch}\SDTestAssertNode{belt}}
+\end{sdsfd}\par
+\begin{sdsfd}[notation=vensim]
+  \input{sd-sfd-specialized.tex}
+  \SDAnnotation{\SDTestAssertNode{waiting}\SDTestAssertNode{batch}\SDTestAssertNode{belt}}
+\end{sdsfd}\par
+\ifnum\SDTestSpecialized=3\else
+  \PackageError{sd-test}{Wrong specialized stock profile or leaked style}{}\fi
 \typeout{MODELTeX-SD TESTS PASSED}
 \end{document}

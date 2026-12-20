@@ -1,11 +1,28 @@
+
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-sd}[2026/12/20 v0.1.0-dev System Dynamics diagrams]
+\ProvidesPackage{modeltex-sd}[2026/12/20 v0.1.1-dev System Dynamics diagrams]
 \RequirePackage{modeltex-basic}[2026/12/20]
 \usetikzlibrary{shapes.misc,shapes.symbols}
 \definecolor{sd ink}{HTML}{17605A}
 \tikzset{
   sd variable/.style={modeltex node,draw opacity=0,fill opacity=0,text opacity=1,text=black},
   sd stock/.style={modeltex node,rectangle,draw=sd ink,fill=sd ink!9},
+  sd specialized stock/.style={inner xsep=14pt},
+  sd stella queue/.style={sd specialized stock,path picture={
+    \draw[draw=black,line width=.5pt]
+      ([xshift=5pt,yshift=-2pt]path picture bounding box.west) rectangle ++(7pt,4pt)
+      ([xshift=7.4pt,yshift=-2pt]path picture bounding box.west) -- ++(0,4pt)
+      ([xshift=9.6pt,yshift=-2pt]path picture bounding box.west) -- ++(0,4pt);}},
+  sd stella oven/.style={sd specialized stock,path picture={
+    \draw[draw=black,line width=.5pt]
+      ([xshift=5pt,yshift=-2.5pt]path picture bounding box.west) rectangle ++(7pt,5pt)
+      ([xshift=7pt,yshift=.8pt]path picture bounding box.west) -- ++(1pt,-1.6pt)
+      -- ++(1pt,1.6pt) -- ++(1pt,-1.6pt);}},
+  sd stella conveyor/.style={sd specialized stock,path picture={
+    \draw[draw=black,line width=.5pt]
+      ([xshift=5pt,yshift=-1pt]path picture bounding box.west) -- ++(7pt,0)
+      ([xshift=6pt,yshift=-2.6pt]path picture bounding box.west) circle[radius=1pt]
+      ([xshift=11pt,yshift=-2.6pt]path picture bounding box.west) circle[radius=1pt];}},
   sd cloud/.style={modeltex node,cloud,cloud puffs=9,minimum width=12mm,
     minimum height=8mm,draw=sd ink,fill=white},
   sd alias/.style={sd variable,font=\small\itshape},
@@ -60,6 +77,14 @@
 \keys_define:nn {modeltex-sd/diagram}
   {notation .choices:nn = {vensim,stella}
     {\tl_set_eq:NN \l__sd_notation_tl \l_keys_choice_tl}}
+\tl_new:N \l__sd_stock_type_tl
+\tl_new:N \l__sd_stock_style_tl
+\tl_new:N \l__sd_stock_label_tl
+\keys_define:nn {modeltex-sd/stock}
+  {
+    stock~type .choices:nn = {reservoir,queue,oven,conveyor}
+      {\tl_set_eq:NN \l__sd_stock_type_tl \l_keys_choice_tl}
+  }
 \keys_define:nn {modeltex-sd/link}
   {
     polarity .choices:nn = {+,-}
@@ -121,7 +146,42 @@
 \NewDocumentCommand \SDLoop {O{} m +m}
   {\__sd_shape:nnnnnn{cld}{loop}\sdInternalLoop{#1}{#2}{#3}}
 \NewDocumentCommand \SDStock {O{} m +m}
-  {\__sd_shape:nnnnnn{sfd}{stock}\sdInternalStock{#1}{#2}{#3}}
+  {
+    \__sd_in_context:nnn {stock}{sfd}
+      {
+        \tl_set:Nn \l__sd_stock_type_tl {reservoir}
+        \keys_set_known:nnN {modeltex-sd/stock}{#1}\l__sd_options_tl
+        \tl_clear:N \l__sd_stock_style_tl
+        \tl_set:Nn \l__sd_stock_label_tl {#3}
+        \str_if_eq:VnF \l__sd_stock_type_tl {reservoir}
+          {
+            \str_if_eq:VnTF \l__sd_notation_tl {stella}
+              {
+                \tl_set:Nx \l__sd_stock_style_tl
+                  {sd~stella~\exp_not:V \l__sd_stock_type_tl,}
+              }
+              {
+                \tl_put_right:Nx \l__sd_stock_label_tl
+                  {
+                    \exp_not:n {\\\scriptsize\ttfamily}
+                    \str_case:Vn \l__sd_stock_type_tl
+                      {
+                        {queue}{QUEUE~FIFO}
+                        {oven}{DELAY~BATCH}
+                        {conveyor}{DELAY~CONVEYOR}
+                      }
+                  }
+              }
+          }
+        \use:e
+          {
+            \exp_not:N \__sd_shape:nnnnnn {sfd}{stock}
+              \exp_not:N \sdInternalStock
+              {\exp_not:V \l__sd_stock_style_tl \exp_not:V \l__sd_options_tl}
+              {\exp_not:n {#2}}{\exp_not:V \l__sd_stock_label_tl}
+          }
+      }
+  }
 \NewDocumentCommand \SDAux {O{} m +m}
   {\__sd_shape:nnnnnn{sfd}{aux}\sdInternalAux{#1}{#2}{#3}}
 \NewDocumentCommand \SDSource {O{} m}
