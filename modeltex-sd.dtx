@@ -12,7 +12,7 @@
 \end{document}
 %</driver>
 % \fi
-% \title{ModelTeX-sd}
+% \title{The \textsf{modeltex-sd} package\\\large System Dynamics Diagrams (Causal Loops and Stocks \& Flows) with TikZ, version 0.1.0}
 % \author{Geraldo Xexéo}
 % \date{20 December 2026}
 % \maketitle
@@ -76,6 +76,13 @@
 % \diagramfit{\begin{sdsfd}[notation=vensim]\input{sd-sfd-specialized.tex}\end{sdsfd}}
 % \par\smallskip Vensim
 % \end{center}
+%
+% \subsection{Print-ready monochrome diagrams}
+% Passing \texttt{monochrome} strips all accent colors via the core, setting
+% \texttt{fill=white, draw=black, text=black} across stocks, clouds, loop
+% badges, Stella auxiliaries, valves, pipes, and influence connectors.
+% \VerbatimInput[fontsize=\small]{sd-sfd-monochrome.tex}
+% \begin{center}\diagramfit{\input{sd-sfd-monochrome.tex}}\end{center}
 %
 % \section{Reference}
 % \texttt{sdcld} and \texttt{sdsfd} take optional diagram keys.
@@ -207,6 +214,15 @@
 \end{sdsfd}\par
 \ifnum\SDTestSpecialized=3\else
   \PackageError{sd-test}{Wrong specialized stock profile or leaked style}{}\fi
+\input{sd-sfd-monochrome.tex}\par
+\begin{sdcld}[monochrome]
+  \SDVariable[at={(0,0)}]{x}{Capacity}
+  \SDVariable[at={(4,0)}]{y}{Output}
+  \SDCausal[polarity=+,bend=22]{x}{y}
+  \SDCausal[polarity=+,bend=22]{y}{x}
+  \SDLoop[at={(2,0)}]{r}{R}
+  \SDAnnotation{\SDTestAssertNode{x}\SDTestAssertNode{y}\SDTestAssertNode{r}}
+\end{sdcld}\par
 \typeout{MODELTeX-SD TESTS PASSED}
 \end{document}
 %</test>
@@ -257,16 +273,33 @@
 % \fi
 % \iffalse
 %<*sfd-specialized>
-  \SDFlow[at={(1,0)}]{arrival}{outside}{waiting}{Arrive}
-  \SDFlow[at={(4,0)}]{load}{waiting}{batch}{Load}
-  \SDFlow[at={(7,0)}]{dispatch}{batch}{belt}{Ship}
-  \SDFlow[at={(10,0)}]{delivery}{belt}{market}{Send}
-  \SDSource[at={(-.4,0)}]{outside}
-  \SDStock[stock type=queue,at={(2.5,0)}]{waiting}{Queue}
-  \SDStock[stock type=oven,at={(5.5,0)}]{batch}{Batch}
-  \SDStock[stock type=conveyor,at={(8.5,0)}]{belt}{Conveyor}
-  \SDSink[at={(11.4,0)}]{market}
+  \SDFlow[at={(1.0,0)}]{arrival}{outside}{waiting}{Arrive}
+  \SDFlow[at={(4.3,0)}]{load}{waiting}{batch}{Load}
+  \SDFlow[at={(7.6,0)}]{dispatch}{batch}{belt}{Ship}
+  \SDFlow[at={(11.5,0)}]{delivery}{belt}{market}{Send}
+  \SDSource[at={(-.5,0)}]{outside}
+  \SDStock[stock type=queue,at={(2.65,0)}]{waiting}{Queue}
+  \SDStock[stock type=oven,at={(5.95,0)}]{batch}{Batch}
+  \SDStock[stock type=conveyor,at={(9.65,0)}]{belt}{Conveyor}
+  \SDSink[at={(13.0,0)}]{market}
 %</sfd-specialized>
+% \fi
+% \iffalse
+%<*sfd-monochrome>
+\begin{sdsfd}[notation=stella,monochrome]
+  \SDSource[at={(-.3,0)}]{src}
+  \SDFlow[at={(2.1,0)}]{births}{src}{pop}{Births}
+  \SDStock[at={(4.8,0)}]{pop}{Population}
+  \SDFlow[at={(7.5,0)}]{deaths}{pop}{snk}{Deaths}
+  \SDSink[at={(9.9,0)}]{snk}
+  \SDAux[at={(2.1,2.2)}]{brate}{Birth\\Frac.}
+  \SDAux[at={(7.5,2.2)}]{life}{Avg.\\Life}
+  \SDInfluence[bend=12]{brate}{births}
+  \SDInfluence[bend=-18]{pop.n}{births}
+  \SDInfluence[bend=18]{pop.n}{deaths}
+  \SDInfluence[bend=-12]{life}{deaths}
+\end{sdsfd}
+%</sfd-monochrome>
 % \fi
 % \section{Annotated implementation}
 % \iffalse
@@ -274,7 +307,7 @@
 % \fi
 %    \begin{SDManualCode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-sd}[2026/12/20 v0.1.1-dev System Dynamics diagrams]
+\ProvidesPackage{modeltex-sd}[2026/12/20 v0.1.0 System Dynamics diagrams]
 \RequirePackage{modeltex-basic}[2026/12/20]
 %    \end{SDManualCode}
 % \iffalse

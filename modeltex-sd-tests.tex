@@ -56,5 +56,14 @@
 \end{sdsfd}\par
 \ifnum\SDTestSpecialized=3\else
   \PackageError{sd-test}{Wrong specialized stock profile or leaked style}{}\fi
+\input{sd-sfd-monochrome.tex}\par
+\begin{sdcld}[monochrome]
+  \SDVariable[at={(0,0)}]{x}{Capacity}
+  \SDVariable[at={(4,0)}]{y}{Output}
+  \SDCausal[polarity=+,bend=22]{x}{y}
+  \SDCausal[polarity=+,bend=22]{y}{x}
+  \SDLoop[at={(2,0)}]{r}{R}
+  \SDAnnotation{\SDTestAssertNode{x}\SDTestAssertNode{y}\SDTestAssertNode{r}}
+\end{sdcld}\par
 \typeout{MODELTeX-SD TESTS PASSED}
 \end{document}
